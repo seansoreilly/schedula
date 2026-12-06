@@ -45,9 +45,13 @@ function getClient(): ReturnType<typeof createSchemaClient> {
 
 export const supabaseStore: MeetingStore = {
   async createMeeting(draft, ownerTokenHash) {
+    // One explicitly typed row (not a union) so postgrest-js's insert() typing accepts it.
+    const row: typeof draft & { owner_token_hash?: string } = ownerTokenHash
+      ? { ...draft, owner_token_hash: ownerTokenHash }
+      : { ...draft };
     const { data, error } = await getClient()
       .from('meetings')
-      .insert(ownerTokenHash ? { ...draft, owner_token_hash: ownerTokenHash } : draft)
+      .insert(row)
       .select(MEETING_PUBLIC_COLUMNS)
       .single();
     if (error) {
