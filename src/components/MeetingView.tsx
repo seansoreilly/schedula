@@ -202,7 +202,7 @@ const MeetingView = () => {
                       onClick={handleStartEdit}
                       size="sm"
                       variant="ghost"
-                      className="text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity p-2"
+                      className="text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity p-2"
                       aria-label="Edit meeting title"
                     >
                       <Edit3 className="h-5 w-5" />
@@ -211,7 +211,7 @@ const MeetingView = () => {
                   </div>
 
                   {!canEdit && (
-                    <p className="mt-1 text-sm text-white/70">
+                    <p className="mt-1 text-sm text-white/90">
                       Only the organizer can edit this meeting, from the browser that created it.
                     </p>
                   )}
