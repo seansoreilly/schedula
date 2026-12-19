@@ -41,41 +41,24 @@ const ShareMeeting = ({
   };
 
   const handleShare = async () => {
-    // Check if Web Share API is supported (especially important for iOS)
-    if (navigator.share && navigator.canShare) {
-      const shareData = {
-        title: `Join my ${meetingTitle}`,
-        text: `Share your availability for this meeting`,
-        url: meetingUrl,
-      };
+    const shareData = {
+      title: `Join my ${meetingTitle}`,
+      text: "Share your availability for this meeting",
+      url: meetingUrl,
+    };
 
-      // Check if the data can be shared (iOS requirement)
-      if (navigator.canShare(shareData)) {
-        try {
-          await navigator.share(shareData);
-          track("share", { method: "web_share", content_type: "meeting" });
-          return;
-        } catch (error) {
-          // User cancelled or share failed, fall back to copy
-          console.log("Share cancelled or failed:", error);
-        }
-      }
-    } else if (navigator.share) {
-      // Fallback for browsers that have share but not canShare
+    // navigator.canShare is an iOS requirement where present; browsers with share but no canShare just try.
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
       try {
-        await navigator.share({
-          title: `Join my ${meetingTitle}`,
-          text: `Share your availability for this meeting`,
-          url: meetingUrl,
-        });
+        await navigator.share(shareData);
         track("share", { method: "web_share", content_type: "meeting" });
         return;
       } catch (error) {
+        // User cancelled or share failed, fall back to copy
         console.log("Share cancelled or failed:", error);
       }
     }
 
-    // Fallback to copy
     handleCopyUrl();
   };
 
