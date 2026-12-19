@@ -202,7 +202,7 @@ const MeetingView = () => {
                       onClick={handleStartEdit}
                       size="sm"
                       variant="ghost"
-                      className="text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity p-2"
+                      className="text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity p-2"
                       aria-label="Edit meeting title"
                     >
                       <Edit3 className="h-5 w-5" />

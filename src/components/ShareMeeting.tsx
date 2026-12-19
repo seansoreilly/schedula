@@ -104,6 +104,7 @@ const ShareMeeting = ({
             size="icon"
             className="shrink-0 border-slate-300 hover:bg-slate-100"
             title="Copy link"
+            aria-label="Copy meeting link"
           >
             {copied ? (
               <Check className="h-4 w-4 text-emerald-600" />
@@ -118,6 +119,7 @@ const ShareMeeting = ({
             size="icon"
             className="shrink-0 bg-slate-700 hover:bg-slate-800 text-white shadow-sm transition-colors duration-200"
             title="Share meeting"
+            aria-label="Share meeting"
           >
             <Share2 className="h-4 w-4" />
           </Button>
