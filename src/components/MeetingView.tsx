@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { meetingQueries, availabilityQueries } from "@/integrations/api/queries";
+import { getOwnerToken } from "@/lib/ownerToken";
+import { ApiError } from "@/integrations/api/client";
+import { LEGACY_MEETING_READ_ONLY, LEGACY_MEETING_READ_ONLY_MESSAGE } from "@/integrations/api/types";
 import { useToast } from "@/hooks/use-toast";
-import { classifyError, track } from "@/lib/analytics";
+import { useMeetingPage } from "@/hooks/use-meeting-page";
 import AddAvailability from "./AddAvailability";
 import AvailabilityDisplay from "./AvailabilityDisplay";
 import ShareMeeting from "./ShareMeeting";
@@ -18,115 +20,63 @@ import {
   Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Availability, Meeting } from "@/integrations/api/types";
-
-type LoadState = "loading" | "ready" | "not-found" | "error";
 
 const MeetingView = () => {
   const { meetingId } = useParams<{ meetingId: string }>();
-  const [meeting, setMeeting] = useState<Meeting | null>(null);
-  const [availability, setAvailability] = useState<Availability[]>([]);
-  const [loadState, setLoadState] = useState<LoadState>("loading");
-  const [reloadCount, setReloadCount] = useState(0);
+  const { status, meeting, availability, reload, rename, addAvailability } =
+    useMeetingPage(meetingId);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [editedTitle, setEditedTitle] = useState("");
   const [isSavingTitle, setIsSavingTitle] = useState(false);
   const { toast } = useToast();
+  // Legacy meetings (created before owner tokens) are read-only for everyone; see the API's 403 code.
+  const isLegacyMeeting = meeting?.has_owner_token === false;
+  const canEdit = meetingId ? getOwnerToken(meetingId) !== null && !isLegacyMeeting : false;
   const participantCount = new Set(
     availability.map((entry) => entry.participant_name)
   ).size;
 
   useEffect(() => {
-    let isCurrentRequest = true;
-
-    async function loadMeetingData(): Promise<void> {
-      setLoadState("loading");
-      setMeeting(null);
-      setAvailability([]);
-      setIsEditingTitle(false);
-
-      if (!meetingId) {
-        setLoadState("not-found");
-        return;
-      }
-
-      try {
-        const meetingData = await meetingQueries.findById(meetingId);
-
-        if (!isCurrentRequest) {
-          return;
-        }
-
-        if (!meetingData) {
-          // A missing meeting was reported as a server error before the
-          // API refactor; keep the event stream comparable.
-          track("meeting_load_error", { error_type: "server" });
-          setLoadState("not-found");
-          return;
-        }
-
-        const availabilityData = await availabilityQueries.findByMeetingId(meetingId);
-
-        if (!isCurrentRequest) {
-          return;
-        }
-
-        setMeeting(meetingData);
-        setEditedTitle(meetingData.title);
-        setAvailability(availabilityData);
-        setLoadState("ready");
-      } catch (error) {
-        if (!isCurrentRequest) {
-          return;
-        }
-
-        console.error("Error fetching meeting data:", error);
-        track("meeting_load_error", { error_type: classifyError(error) });
-        setLoadState("error");
-        toast({
-          title: "Unable to Load Meeting",
-          description: "Please check your connection and try again.",
-          variant: "destructive",
-        });
-      }
+    if (status === "error") {
+      toast({
+        title: "Unable to Load Meeting",
+        description: "Please check your connection and try again.",
+        variant: "destructive",
+      });
     }
+    if (status !== "ready") {
+      setIsEditingTitle(false);
+    }
+  }, [status, toast]);
 
-    void loadMeetingData();
-
-    return () => {
-      isCurrentRequest = false;
-    };
-  }, [meetingId, reloadCount, toast]);
+  const handleStartEdit = () => {
+    setEditedTitle(meeting?.title ?? "");
+    setIsEditingTitle(true);
+  };
 
   const handleTitleUpdate = async () => {
     if (!meeting || !editedTitle.trim() || isSavingTitle) return;
 
     setIsSavingTitle(true);
     try {
-      const updatedMeeting = await meetingQueries.update(meeting.id, {
-        title: editedTitle.trim(),
-      });
-
-      if (!updatedMeeting) {
-        setMeeting(null);
-        setAvailability([]);
-        setIsEditingTitle(false);
-        setLoadState("not-found");
-        return;
-      }
-
-      setMeeting(updatedMeeting);
-      setEditedTitle(updatedMeeting.title);
+      const wasRenamed = await rename(editedTitle.trim());
       setIsEditingTitle(false);
-      toast({
-        title: "Meeting Title Updated",
-        description: "The meeting title has been successfully updated.",
-      });
+      if (wasRenamed) {
+        toast({
+          title: "Meeting Title Updated",
+          description: "The meeting title has been successfully updated.",
+        });
+      }
     } catch (error) {
       console.error("Error updating title:", error);
+      const isLegacyRejection =
+        error instanceof ApiError && error.code === LEGACY_MEETING_READ_ONLY;
+      setIsEditingTitle(false);
       toast({
-        title: "Error",
-        description: "Failed to update title. Please try again.",
+        title: isLegacyRejection ? "Meeting is read-only" : "Error",
+        description: isLegacyRejection
+          ? LEGACY_MEETING_READ_ONLY_MESSAGE
+          : "Failed to update title. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -139,11 +89,7 @@ const MeetingView = () => {
     setIsEditingTitle(false);
   };
 
-  const reloadMeeting = (): void => {
-    setReloadCount((count) => count + 1);
-  };
-
-  if (loadState === "loading") {
+  if (status === "loading") {
     return (
       <div className="max-w-6xl mx-auto">
         <Card className="shadow-lg border border-slate-200 bg-white">
@@ -161,7 +107,7 @@ const MeetingView = () => {
     );
   }
 
-  if (loadState === "not-found") {
+  if (status === "not-found") {
     return (
       <div className="max-w-4xl mx-auto">
         <Card className="shadow-lg border border-slate-200 bg-white">
@@ -182,7 +128,7 @@ const MeetingView = () => {
     );
   }
 
-  if (loadState === "error") {
+  if (status === "error") {
     return (
       <div className="max-w-4xl mx-auto">
         <Card className="shadow-lg border border-slate-200 bg-white">
@@ -196,7 +142,7 @@ const MeetingView = () => {
             <p className="text-slate-600 text-lg leading-relaxed max-w-md mx-auto mb-6">
               We couldn&apos;t load this meeting right now. Check your connection and try again.
             </p>
-            <Button onClick={reloadMeeting}>Try Again</Button>
+            <Button onClick={reload}>Try Again</Button>
           </CardContent>
         </Card>
       </div>
@@ -260,16 +206,26 @@ const MeetingView = () => {
                     <h1 className="text-3xl lg:text-4xl font-bold">
                       {meeting.title}
                     </h1>
+                    {canEdit && (
                     <Button
-                      onClick={() => setIsEditingTitle(true)}
+                      onClick={handleStartEdit}
                       size="sm"
                       variant="ghost"
-                      className="text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity p-2"
+                      className="text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity p-2"
                       aria-label="Edit meeting title"
                     >
                       <Edit3 className="h-5 w-5" />
                     </Button>
+                    )}
                   </div>
+
+                  {!canEdit && (
+                    <p className="mt-1 text-sm text-white/90">
+                      {isLegacyMeeting
+                        ? LEGACY_MEETING_READ_ONLY_MESSAGE
+                        : "Only the organizer can edit this meeting, from the browser that created it."}
+                    </p>
+                  )}
 
                   <div className="flex items-center gap-6 mt-4 text-white/90">
                     <div className="flex items-center gap-2">
@@ -306,7 +262,7 @@ const MeetingView = () => {
       {/* Add Availability */}
       <AddAvailability
         meetingId={meeting.id}
-        onAvailabilityAdded={reloadMeeting}
+        onSubmit={addAvailability}
       />
 
       {/* Display Availability */}

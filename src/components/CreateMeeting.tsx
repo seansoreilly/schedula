@@ -5,8 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { meetingQueries } from "@/integrations/api/queries";
+import { parseMeetingDraft } from "@/integrations/api/types";
 import { useToast } from "@/hooks/use-toast";
 import { classifyError, track } from "@/lib/analytics";
+import { describeDraftFailure, describeSubmitError } from "@/lib/form-feedback";
 import {
   Calendar,
   Clock,
@@ -18,6 +20,12 @@ import {
   LogIn,
 } from "lucide-react";
 
+const HOW_IT_WORKS_STEPS: readonly { title: string; description: string }[] = [
+  { title: "Create Meeting", description: "Set up your meeting with unique link" },
+  { title: "Share Link", description: "Invite participants via URL" },
+  { title: "Find Optimal Time", description: "Availability matches are displayed" },
+];
+
 const CreateMeeting = () => {
   const [title, setTitle] = useState("");
   const [creatorName, setCreatorName] = useState("");
@@ -28,22 +36,16 @@ const CreateMeeting = () => {
   const handleCreateMeeting = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!title.trim() || !creatorName.trim()) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in both meeting title and your name.",
-        variant: "destructive",
-      });
+    const parsed = parseMeetingDraft({ title, creator_name: creatorName });
+    if (!parsed.ok) {
+      toast({ ...describeDraftFailure(parsed), variant: "destructive" });
       return;
     }
 
     setIsLoading(true);
 
     try {
-      const data = await meetingQueries.create({
-        title: title.trim(),
-        creator_name: creatorName.trim(),
-      });
+      const data = await meetingQueries.create(parsed.value);
 
       track("meeting_created", {});
 
@@ -57,8 +59,7 @@ const CreateMeeting = () => {
       console.error("Error creating meeting:", error);
       track("meeting_create_error", { error_type: classifyError(error) });
       toast({
-        title: "Error",
-        description: "Failed to create meeting. Please try again.",
+        ...describeSubmitError(error, "Failed to create meeting. Please try again."),
         variant: "destructive",
       });
     } finally {
@@ -229,41 +230,17 @@ const CreateMeeting = () => {
                 How It Works
               </h3>
               <div className="space-y-3">
-                <div className="flex items-start space-x-3">
-                  <div className="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-semibold">
-                    1
+                {HOW_IT_WORKS_STEPS.map((step, index) => (
+                  <div key={step.title} className="flex items-start space-x-3">
+                    <div className="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-semibold">
+                      {index + 1}
+                    </div>
+                    <div>
+                      <p className="font-medium text-slate-800">{step.title}</p>
+                      <p className="text-sm text-slate-600">{step.description}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-medium text-slate-800">Create Meeting</p>
-                    <p className="text-sm text-slate-600">
-                      Set up your meeting with unique link
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <div className="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-semibold">
-                    2
-                  </div>
-                  <div>
-                    <p className="font-medium text-slate-800">Share Link</p>
-                    <p className="text-sm text-slate-600">
-                      Invite participants via URL
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <div className="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-semibold">
-                    3
-                  </div>
-                  <div>
-                    <p className="font-medium text-slate-800">
-                      Find Optimal Time
-                    </p>
-                    <p className="text-sm text-slate-600">
-                      Availability matches are displayed
-                    </p>
-                  </div>
-                </div>
+                ))}
               </div>
             </CardContent>
           </Card>
