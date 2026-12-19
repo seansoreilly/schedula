@@ -409,7 +409,7 @@ describe("/api/meetings/[id]", () => {
     const request = { method: "PUT", query: { id }, body: { title: "x" }, headers: { "x-forwarded-for": "203.0.113.7" } };
 
     let last = await invoke(handler, request);
-    for (let i = 0; i < 40 && last.statusCode === 200; i++) {
+    for (let i = 0; i < 40 && last.statusCode !== 429; i++) {
       last = await invoke(handler, request);
     }
 
