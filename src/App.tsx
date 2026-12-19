@@ -10,7 +10,7 @@ import { Building2, Calendar, Users, Clock } from "lucide-react";
 const App = () => (
   <TooltipProvider>
     <Toaster />
-    <Analytics />
+    <Analytics mode="production" />
     <BrowserRouter>
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
           {/* Professional Header */}
