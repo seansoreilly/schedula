@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { VercelRequest } from '@vercel/node';
+import type { VercelRequest } from './vercel-types.js';
 
 // Columns safe to return to clients. Never include owner_token_hash.
 export const MEETING_PUBLIC_COLUMNS = 'id,title,creator_name,created_at,updated_at';

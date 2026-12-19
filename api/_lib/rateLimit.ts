@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './vercel-types.js';
 
 const WINDOW_MS = 60_000;
 // Overridable only so the local e2e suite (one IP, many POSTs) is not throttled;

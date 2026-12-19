@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { VercelRequest, VercelResponse } from "../../api/_lib/vercel-types.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { AvailabilityDraft } from "../../shared/contract";
 import { createAvailabilityHandler } from "../../api/_lib/availability-route";
