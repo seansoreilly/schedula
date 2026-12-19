@@ -32,7 +32,7 @@ export function createMeetingsHandler(store: MeetingStore): Handler {
       // The plaintext token is returned exactly once and only its hash is stored.
       const ownerToken = generateOwnerToken();
       const meeting = await store.createMeeting(draft.value, hashOwnerToken(ownerToken));
-      res.status(201).json({ ...meeting, owner_token: ownerToken });
+      res.status(201).json({ ...meeting, has_owner_token: true, owner_token: ownerToken });
     } catch (error) {
       internalServerError(res, error);
     }
