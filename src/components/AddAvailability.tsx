@@ -193,7 +193,7 @@ const AddAvailability = ({ meetingId, onSubmit }: AddAvailabilityProps) => {
 
           <Button
             type="submit"
-            className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 text-lg shadow-md transition-colors duration-200"
+            className="w-full bg-green-700 hover:bg-green-800 text-white font-semibold py-3 text-lg shadow-md transition-colors duration-200"
             disabled={isLoading}
           >
             {isLoading ? (
