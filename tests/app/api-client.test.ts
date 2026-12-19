@@ -57,6 +57,19 @@ test("ApiError has no fields when the body does not carry them", async () => {
   });
 });
 
+test("ApiError exposes the server's error code, and meetings parse has_owner_token", async () => {
+  respondWith(403, { error: "read-only", code: "LEGACY_MEETING_READ_ONLY" });
+  await assert.rejects(meetingQueries.update(MEETING_ID, { title: "X" }), (error: unknown) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 403);
+    assert.equal(error.code, "LEGACY_MEETING_READ_ONLY");
+    return true;
+  });
+
+  respondWith(200, { ...meetingRow, has_owner_token: false });
+  assert.equal((await meetingQueries.findById(MEETING_ID))?.has_owner_token, false);
+});
+
 test("findById returns null on 404 and parses the meeting otherwise", async () => {
   respondWith(404, { error: "Meeting not found" });
   assert.equal(await meetingQueries.findById(MEETING_ID), null);

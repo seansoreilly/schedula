@@ -7,6 +7,8 @@ export class ApiError extends Error {
   public readonly body: unknown;
   /** The server's per-field validation reasons, when a 400 body carries them. */
   public readonly fields: FieldErrors | undefined;
+  /** The server's machine-readable error code (e.g. LEGACY_MEETING_READ_ONLY), when the body carries one. */
+  public readonly code: string | undefined;
 
   public constructor(message: string, status: number, body: unknown) {
     super(message);
@@ -14,6 +16,7 @@ export class ApiError extends Error {
     this.status = status;
     this.body = body;
     this.fields = readFields(body);
+    this.code = isRecord(body) && typeof body.code === "string" ? body.code : undefined;
   }
 }
 
