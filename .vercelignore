@@ -64,7 +64,7 @@ Thumbs.db
 .gitignore
 
 # Package manager files (source control)
-package-lock.json
+# package-lock.json is deployed so Vercel installs the locked tree, not a fresh resolve
 yarn.lock
 pnpm-lock.yaml
 bun.lockb
