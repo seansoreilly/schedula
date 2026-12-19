@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './vercel-types.js';
 import { parseMeetingDraft } from '../../shared/contract.js';
 import { internalServerError, invalidDraft, methodNotAllowed, prepareEndpoint } from './http.js';
 import { generateOwnerToken, hashOwnerToken } from './ownerToken.js';
