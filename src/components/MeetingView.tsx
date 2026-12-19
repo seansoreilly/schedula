@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { getOwnerToken } from "@/lib/ownerToken";
+import { ApiError } from "@/integrations/api/client";
+import { LEGACY_MEETING_READ_ONLY, LEGACY_MEETING_READ_ONLY_MESSAGE } from "@/integrations/api/types";
 import { useToast } from "@/hooks/use-toast";
 import { useMeetingPage } from "@/hooks/use-meeting-page";
 import AddAvailability from "./AddAvailability";
@@ -27,7 +29,9 @@ const MeetingView = () => {
   const [editedTitle, setEditedTitle] = useState("");
   const [isSavingTitle, setIsSavingTitle] = useState(false);
   const { toast } = useToast();
-  const canEdit = meetingId ? getOwnerToken(meetingId) !== null : false;
+  // Legacy meetings (created before owner tokens) are read-only for everyone; see the API's 403 code.
+  const isLegacyMeeting = meeting?.has_owner_token === false;
+  const canEdit = meetingId ? getOwnerToken(meetingId) !== null && !isLegacyMeeting : false;
   const participantCount = new Set(
     availability.map((entry) => entry.participant_name)
   ).size;
@@ -65,9 +69,14 @@ const MeetingView = () => {
       }
     } catch (error) {
       console.error("Error updating title:", error);
+      const isLegacyRejection =
+        error instanceof ApiError && error.code === LEGACY_MEETING_READ_ONLY;
+      setIsEditingTitle(false);
       toast({
-        title: "Error",
-        description: "Failed to update title. Please try again.",
+        title: isLegacyRejection ? "Meeting is read-only" : "Error",
+        description: isLegacyRejection
+          ? LEGACY_MEETING_READ_ONLY_MESSAGE
+          : "Failed to update title. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -212,7 +221,9 @@ const MeetingView = () => {
 
                   {!canEdit && (
                     <p className="mt-1 text-sm text-white/90">
-                      Only the organizer can edit this meeting, from the browser that created it.
+                      {isLegacyMeeting
+                        ? LEGACY_MEETING_READ_ONLY_MESSAGE
+                        : "Only the organizer can edit this meeting, from the browser that created it."}
                     </p>
                   )}
 

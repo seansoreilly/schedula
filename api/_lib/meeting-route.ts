@@ -1,5 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { isUuid, parseMeetingPatch } from '../../shared/contract.js';
+import {
+  isUuid,
+  LEGACY_MEETING_READ_ONLY,
+  LEGACY_MEETING_READ_ONLY_MESSAGE,
+  parseMeetingPatch,
+} from '../../shared/contract.js';
 import {
   internalServerError,
   invalidDraft,
@@ -40,7 +45,12 @@ export function createMeetingHandler(store: MeetingStore): Handler {
           meetingNotFound(res);
           return;
         }
-        res.status(200).json(found.value);
+        const stored = await store.getOwnerTokenHash(meetingId);
+        if (stored.kind === 'not-found') {
+          meetingNotFound(res);
+          return;
+        }
+        res.status(200).json({ ...found.value, has_owner_token: stored.value !== null });
         return;
       }
 
@@ -55,16 +65,20 @@ export function createMeetingHandler(store: MeetingStore): Handler {
         meetingNotFound(res);
         return;
       }
-      if (stored.value !== null) {
-        const presentedToken = readOwnerToken(req);
-        if (presentedToken === null || !ownerTokenMatches(presentedToken, stored.value)) {
-          res.status(403).json({ error: 'Invalid or missing owner token' });
-          return;
-        }
-      } else {
-        // Legacy meeting created before owner tokens: stays editable by anyone with the link so
-        // existing links keep working. Logged for visibility.
-        console.warn('Legacy meeting without owner token edited', { meetingId });
+      if (stored.value === null) {
+        // Legacy meeting created before owner tokens. There is no owner to authenticate, and leaving
+        // it editable would let anyone with the link rewrite it, so owner-only actions are refused.
+        // Viewing and adding availability are unaffected.
+        res.status(403).json({
+          error: LEGACY_MEETING_READ_ONLY_MESSAGE,
+          code: LEGACY_MEETING_READ_ONLY,
+        });
+        return;
+      }
+      const presentedToken = readOwnerToken(req);
+      if (presentedToken === null || !ownerTokenMatches(presentedToken, stored.value)) {
+        res.status(403).json({ error: 'Invalid or missing owner token' });
+        return;
       }
 
       const updated = await store.updateMeeting(meetingId, patch.value);
@@ -72,7 +86,7 @@ export function createMeetingHandler(store: MeetingStore): Handler {
         meetingNotFound(res);
         return;
       }
-      res.status(200).json(updated.value);
+      res.status(200).json({ ...updated.value, has_owner_token: true });
     } catch (error) {
       internalServerError(res, error);
     }

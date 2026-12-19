@@ -373,7 +373,8 @@ describe("/api/meetings/[id]", () => {
   });
 
   test("PUT updates only validated fields and stamps updated_at", async () => {
-    const id = await seedMeeting();
+    const ownerToken = "test-owner-token-not-a-real-secret";
+    const id = (await store.createMeeting({ title: "Planning", creator_name: "Sean" }, hashOwnerToken(ownerToken))).id;
     const before = await store.getMeeting(id);
     await new Promise((resolve) => setTimeout(resolve, 5));
 
@@ -381,6 +382,7 @@ describe("/api/meetings/[id]", () => {
       method: "PUT",
       query: { id },
       body: { title: " New " },
+      headers: { authorization: `Bearer ${ownerToken}` },
     });
 
     expect(response.statusCode).toBe(200);
@@ -443,16 +445,64 @@ describe("/api/meetings/[id]", () => {
       expect(spy).not.toHaveBeenCalled();
     });
 
-    test("legacy meetings without a token stay editable and are logged", async () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    test("GET and PUT report has_owner_token true without exposing the token or hash", async () => {
+      const fetched = await invoke(createMeetingHandler(store), { method: "GET", query: { id } });
+      expect(fetched.body).toMatchObject({ id, has_owner_token: true });
+      const updated = await put({ authorization: `Bearer ${token}` });
+      expect(updated.body).toMatchObject({ title: "Changed", has_owner_token: true });
+      const serialised = JSON.stringify([fetched.body, updated.body]);
+      expect(serialised).not.toContain(token);
+      expect(serialised).not.toContain(hashOwnerToken(token));
+    });
+  });
+
+  describe("legacy meetings without an owner token", () => {
+    const legacyError = {
+      error: "This meeting was created before owner links existed, so it can't be edited. Create a new meeting to make changes.",
+      code: "LEGACY_MEETING_READ_ONLY",
+    };
+
+    test("PUT is rejected with 403 LEGACY_MEETING_READ_ONLY, with or without a token, and changes nothing", async () => {
       const legacyId = await seedMeeting();
-      const response = await invoke(createMeetingHandler(store), {
-        method: "PUT",
-        query: { id: legacyId },
-        body: { title: "Changed" },
-      });
+      const spy = vi.spyOn(store, "updateMeeting");
+      for (const headers of [undefined, { authorization: "Bearer anything" }, { "x-owner-token": "anything" }] as Array<Record<string, string> | undefined>) {
+        const response = await invoke(createMeetingHandler(store), {
+          method: "PUT",
+          query: { id: legacyId },
+          body: { title: "Hijacked" },
+          headers,
+        });
+        expect(response.statusCode).toBe(403);
+        expect(response.body).toEqual(legacyError);
+      }
+      expect(spy).not.toHaveBeenCalled();
+      const fetched = await store.getMeeting(legacyId);
+      expect(fetched.kind === "ok" && fetched.value.title).toBe("Planning");
+    });
+
+    test("PUT on an unknown meeting is still 404 and an invalid body is still 400", async () => {
+      const legacyId = await seedMeeting();
+      const handler = createMeetingHandler(store);
+      expect((await invoke(handler, { method: "PUT", query: { id: unknownId }, body: { title: "X" } })).statusCode).toBe(404);
+      expect((await invoke(handler, { method: "PUT", query: { id: legacyId }, body: {} })).statusCode).toBe(400);
+    });
+
+    test("GET still works and flags the meeting as having no owner token", async () => {
+      const legacyId = await seedMeeting();
+      const response = await invoke(createMeetingHandler(store), { method: "GET", query: { id: legacyId } });
       expect(response.statusCode).toBe(200);
-      expect(warn).toHaveBeenCalled();
+      expect(response.body).toMatchObject({ id: legacyId, title: "Planning", has_owner_token: false });
+      expect(response.body).not.toHaveProperty("owner_token");
+      expect(response.body).not.toHaveProperty("owner_token_hash");
+    });
+
+    test("participants can still add and list availability", async () => {
+      const legacyId = await seedMeeting();
+      const created = await invoke(createAvailabilityHandler(store), { method: "POST", body: slot(legacyId) });
+      expect(created.statusCode).toBe(201);
+      const listed = await invoke(createAvailabilityHandler(store), { method: "GET", query: { meeting_id: legacyId } });
+      expect(listed.statusCode).toBe(200);
+      expect(listed.body).toHaveLength(1);
     });
   });
 
