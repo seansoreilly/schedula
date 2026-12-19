@@ -9,6 +9,8 @@ export type {
   MeetingPatch,
 } from "../../../shared/contract";
 export {
+  LEGACY_MEETING_READ_ONLY,
+  LEGACY_MEETING_READ_ONLY_MESSAGE,
   parseAvailability,
   parseAvailabilityDraft,
   parseAvailabilityList,

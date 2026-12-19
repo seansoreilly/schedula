@@ -41,41 +41,24 @@ const ShareMeeting = ({
   };
 
   const handleShare = async () => {
-    // Check if Web Share API is supported (especially important for iOS)
-    if (navigator.share && navigator.canShare) {
-      const shareData = {
-        title: `Join my ${meetingTitle}`,
-        text: `Share your availability for this meeting`,
-        url: meetingUrl,
-      };
+    const shareData = {
+      title: `Join my ${meetingTitle}`,
+      text: "Share your availability for this meeting",
+      url: meetingUrl,
+    };
 
-      // Check if the data can be shared (iOS requirement)
-      if (navigator.canShare(shareData)) {
-        try {
-          await navigator.share(shareData);
-          track("share", { method: "web_share", content_type: "meeting" });
-          return;
-        } catch (error) {
-          // User cancelled or share failed, fall back to copy
-          console.log("Share cancelled or failed:", error);
-        }
-      }
-    } else if (navigator.share) {
-      // Fallback for browsers that have share but not canShare
+    // navigator.canShare is an iOS requirement where present; browsers with share but no canShare just try.
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
       try {
-        await navigator.share({
-          title: `Join my ${meetingTitle}`,
-          text: `Share your availability for this meeting`,
-          url: meetingUrl,
-        });
+        await navigator.share(shareData);
         track("share", { method: "web_share", content_type: "meeting" });
         return;
       } catch (error) {
+        // User cancelled or share failed, fall back to copy
         console.log("Share cancelled or failed:", error);
       }
     }
 
-    // Fallback to copy
     handleCopyUrl();
   };
 
@@ -104,6 +87,7 @@ const ShareMeeting = ({
             size="icon"
             className="shrink-0 border-slate-300 hover:bg-slate-100"
             title="Copy link"
+            aria-label="Copy meeting link"
           >
             {copied ? (
               <Check className="h-4 w-4 text-emerald-600" />
@@ -118,6 +102,7 @@ const ShareMeeting = ({
             size="icon"
             className="shrink-0 bg-slate-700 hover:bg-slate-800 text-white shadow-sm transition-colors duration-200"
             title="Share meeting"
+            aria-label="Share meeting"
           >
             <Share2 className="h-4 w-4" />
           </Button>

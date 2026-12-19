@@ -15,7 +15,18 @@ export interface Meeting {
   creator_name: string;
   created_at: string;
   updated_at: string;
+  /**
+   * Whether the meeting has an owner token (so its owner-only actions can ever succeed). Only a boolean
+   * is exposed, never the token or its hash. `false` marks a legacy, read-only meeting. Set by the
+   * meeting routes; absent on rows read straight from a store.
+   */
+  has_owner_token?: boolean;
 }
+
+/** Error code returned (with HTTP 403) when an owner-only action targets a meeting that has no owner token. */
+export const LEGACY_MEETING_READ_ONLY = "LEGACY_MEETING_READ_ONLY";
+export const LEGACY_MEETING_READ_ONLY_MESSAGE =
+  "This meeting was created before owner links existed, so it can't be edited. Create a new meeting to make changes.";
 
 export interface MeetingDraft {
   title: string;
@@ -229,13 +240,17 @@ export function parseMeeting(value: unknown): Meeting {
     throw new Error("The meetings API returned an invalid response");
   }
 
-  return {
+  const meeting: Meeting = {
     id: readString(value, "id", "meetings"),
     title: readString(value, "title", "meetings"),
     creator_name: readString(value, "creator_name", "meetings"),
     created_at: readString(value, "created_at", "meetings"),
     updated_at: readString(value, "updated_at", "meetings"),
   };
+  if (typeof value.has_owner_token === "boolean") {
+    meeting.has_owner_token = value.has_owner_token;
+  }
+  return meeting;
 }
 
 export function parseAvailability(value: unknown): Availability {
