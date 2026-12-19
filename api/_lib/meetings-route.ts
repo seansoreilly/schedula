@@ -1,11 +1,9 @@
-import type { VercelRequest, VercelResponse } from './vercel-types.js';
+import type { Handler } from './vercel-types.js';
 import { parseMeetingDraft } from '../../shared/contract.js';
 import { internalServerError, invalidDraft, methodNotAllowed, prepareEndpoint } from './http.js';
 import { generateOwnerToken, hashOwnerToken } from './ownerToken.js';
 import { rejectIfRateLimited } from './rateLimit.js';
 import type { MeetingStore } from './store.js';
-
-type Handler = (req: VercelRequest, res: VercelResponse) => Promise<void>;
 
 export function createMeetingsHandler(store: MeetingStore): Handler {
   return async (req, res) => {

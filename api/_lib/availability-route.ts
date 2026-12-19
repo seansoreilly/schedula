@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from './vercel-types.js';
+import type { Handler } from './vercel-types.js';
 import { isUuid, parseAvailabilityDraft } from '../../shared/contract.js';
 import {
   internalServerError,
@@ -9,8 +9,6 @@ import {
 } from './http.js';
 import { rejectIfRateLimited } from './rateLimit.js';
 import type { MeetingStore } from './store.js';
-
-type Handler = (req: VercelRequest, res: VercelResponse) => Promise<void>;
 
 export function createAvailabilityHandler(store: MeetingStore): Handler {
   return async (req, res) => {

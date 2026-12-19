@@ -8,9 +8,7 @@
  * SCHEDULA_ALLOW_REMOTE_DB=1, so tests cannot write to production by accident.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { VercelRequest, VercelResponse } from "../api/_lib/vercel-types.js";
-
-type Handler = (req: VercelRequest, res: VercelResponse) => Promise<void>;
+import type { Handler, VercelRequest, VercelResponse } from "../api/_lib/vercel-types.js";
 
 interface Route {
   pattern: RegExp;

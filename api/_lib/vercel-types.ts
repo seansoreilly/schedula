@@ -16,3 +16,5 @@ export type VercelResponse = ServerResponse & {
   status: (statusCode: number) => VercelResponse;
   redirect: (statusOrUrl: string | number, url?: string) => VercelResponse;
 };
+
+export type Handler = (req: VercelRequest, res: VercelResponse) => Promise<void>;
