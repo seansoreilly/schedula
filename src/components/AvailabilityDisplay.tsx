@@ -19,18 +19,18 @@ const AvailabilityDisplay = ({ availability }: AvailabilityDisplayProps) => {
   // Professional avatar color system
   const getAvatarColor = (participantName: string): string => {
     const colors = [
-      "bg-blue-500 text-white",
-      "bg-emerald-500 text-white",
-      "bg-purple-500 text-white",
-      "bg-orange-500 text-white",
-      "bg-pink-500 text-white",
-      "bg-teal-500 text-white",
-      "bg-indigo-500 text-white",
-      "bg-red-500 text-white",
+      "bg-blue-600 text-white",
+      "bg-emerald-700 text-white",
+      "bg-purple-600 text-white",
+      "bg-orange-700 text-white",
+      "bg-pink-600 text-white",
+      "bg-teal-700 text-white",
+      "bg-indigo-600 text-white",
+      "bg-red-600 text-white",
       "bg-yellow-500 text-black",
-      "bg-green-500 text-white",
-      "bg-cyan-500 text-white",
-      "bg-rose-500 text-white",
+      "bg-green-700 text-white",
+      "bg-cyan-700 text-white",
+      "bg-rose-600 text-white",
     ];
 
     let hash = 0;

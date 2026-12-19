@@ -211,7 +211,7 @@ const MeetingView = () => {
                   </div>
 
                   {!canEdit && (
-                    <p className="mt-1 text-sm text-white/70">
+                    <p className="mt-1 text-sm text-white/90">
                       Only the organizer can edit this meeting, from the browser that created it.
                     </p>
                   )}
