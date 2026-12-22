@@ -49,7 +49,7 @@ Schedula is a modern web application designed to streamline the process of findi
 
 - **[ESLint](https://eslint.org/)** - Code linting and formatting
 - **[Playwright](https://playwright.dev/)** - End-to-end testing
-- **Package Managers**: Bun (preferred) or npm
+- **Package Manager**: npm
 
 ## 🛠️ Local Development Setup
 
