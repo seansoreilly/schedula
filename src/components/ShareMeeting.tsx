@@ -53,9 +53,8 @@ const ShareMeeting = ({
         await navigator.share(shareData);
         track("share", { method: "web_share", content_type: "meeting" });
         return;
-      } catch (error) {
+      } catch {
         // User cancelled or share failed, fall back to copy
-        console.log("Share cancelled or failed:", error);
       }
     }
 

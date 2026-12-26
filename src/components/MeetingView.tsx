@@ -171,6 +171,7 @@ const MeetingView = () => {
                 <div className="flex items-center gap-3">
                   <Input
                     value={editedTitle}
+                    aria-label="Meeting title"
                     onChange={(e) => setEditedTitle(e.target.value)}
                     className="text-3xl font-bold bg-white/10 border-white/20 text-white placeholder-white/70 focus:bg-white/20 h-auto py-3"
                     onKeyDown={(e) => {

@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from "../../api/_lib/vercel-types.js";
+import type { Handler, VercelRequest, VercelResponse } from "../../api/_lib/vercel-types.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { AvailabilityDraft } from "../../shared/contract";
 import { createAvailabilityHandler } from "../../api/_lib/availability-route";
@@ -9,8 +9,6 @@ import { createMemoryStore } from "../../api/_lib/memory-store";
 import { resetRateLimitForTests } from "../../api/_lib/rateLimit";
 import { MAX_AVAILABILITY_ROWS_PER_MEETING } from "../../api/_lib/store";
 import type { MeetingStore } from "../../api/_lib/store";
-
-type Handler = (req: VercelRequest, res: VercelResponse) => Promise<void>;
 
 interface CapturedResponse {
   statusCode: number;
