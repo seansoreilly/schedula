@@ -36,6 +36,17 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      // ?notrack=1 keeps this browser out of GA (?notrack=0 undoes it); automated browsers are ignored.
+      try {
+        var notrack = new URLSearchParams(location.search).get('notrack');
+        if (notrack === '1') localStorage.setItem('notrack', '1');
+        if (notrack === '0') localStorage.removeItem('notrack');
+      } catch (e) {}
+      try {
+        if (navigator.webdriver || localStorage.getItem('notrack') === '1') {
+          window['ga-disable-G-Z7WBMVTNYJ'] = true;
+        }
+      } catch (e) {}
       if (['www.schedula.xyz', 'schedula.xyz'].includes(location.hostname)) {
         var gaScript = document.createElement('script');
         gaScript.async = true;
