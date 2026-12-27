@@ -28,20 +28,14 @@ interface AddAvailabilityProps {
 
 const AddAvailability = ({ meetingId, onSubmit }: AddAvailabilityProps) => {
   const [initialDefaults] = useState(getAvailabilityDefaults);
-  const [participantName, setParticipantName] = useState("");
+  const [participantName, setParticipantName] = useState(
+    () => localStorage.getItem("schedulaUserName") ?? ""
+  );
   const [availableDate, setAvailableDate] = useState(initialDefaults.availableDate);
   const [startTime, setStartTime] = useState(initialDefaults.startTime);
   const [endTime, setEndTime] = useState(initialDefaults.endTime);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-
-  // Load name from localStorage on component mount
-  useEffect(() => {
-    const savedName = localStorage.getItem("schedulaUserName");
-    if (savedName) {
-      setParticipantName(savedName);
-    }
-  }, []);
 
   // Save name to localStorage whenever it changes
   useEffect(() => {
@@ -51,11 +45,12 @@ const AddAvailability = ({ meetingId, onSubmit }: AddAvailabilityProps) => {
   }, [participantName]);
 
   // Auto-calculate end time when start time changes
-  useEffect(() => {
-    if (startTime) {
-      setEndTime(defaultEndTime(startTime));
+  const handleStartTimeChange = (value: string) => {
+    setStartTime(value);
+    if (value) {
+      setEndTime(defaultEndTime(value));
     }
-  }, [startTime]);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,7 +150,7 @@ const AddAvailability = ({ meetingId, onSubmit }: AddAvailabilityProps) => {
               <select
                 id="startTime"
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={(e) => handleStartTimeChange(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
                 <option value="">Select start time</option>
