@@ -46,10 +46,12 @@ const MeetingView = () => {
         variant: "destructive",
       });
     }
-    if (status !== "ready") {
-      setIsEditingTitle(false);
-    }
   }, [status, toast]);
+
+  // Leave title-edit mode whenever the meeting is not in the ready state.
+  if (status !== "ready" && isEditingTitle) {
+    setIsEditingTitle(false);
+  }
 
   const handleStartEdit = () => {
     setEditedTitle(meeting?.title ?? "");
