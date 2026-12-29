@@ -55,4 +55,21 @@ test.describe('Best times', () => {
     await page.getByRole('button', { name: /^Add to Google Calendar/ }).click();
     await expect(page.locator('body')).toHaveAttribute('data-opened', /dates=20300301T100000%2F20300301T110000$/);
   });
+
+  test('copies the best times as plain text', async ({ page }) => {
+    await createMeetingWithOverlap(page);
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async (text) => {
+        document.body.dataset.copied = text;
+      };
+    });
+
+    await page.getByRole('button', { name: 'Copy summary' }).click();
+
+    await expect(page.getByText('Summary copied').first()).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-copied',
+      /Best times for Best Times Meeting\n- Friday, March 1, 2030, 10:00 AM - 11:00 AM/
+    );
+  });
 });

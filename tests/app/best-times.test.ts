@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import type { Availability } from "../../src/integrations/api/types";
-import { describeTurnout, findBestTimes } from "../../src/lib/best-times";
+import { describeTurnout, findBestTimes, summariseBestTimes } from "../../src/lib/best-times";
 
 function slot(name: string, date: string, start: string, end: string): Availability {
   return {
@@ -54,4 +54,25 @@ test("lists every equally good slot, earliest first, and ignores past dates", ()
 test("has no best time until two people overlap", () => {
   assert.deepEqual(findBestTimes([], "2030-01-01"), []);
   assert.deepEqual(findBestTimes([slot("Ann", "2030-03-01", "09:00", "10:00")], "2030-01-01"), []);
+});
+
+test("summarises best times as plain text", () => {
+  const best = findBestTimes(
+    [
+      slot("Ann", "2030-03-01", "09:00", "10:00"),
+      slot("Bob", "2030-03-01", "09:00", "10:00"),
+      slot("Cat", "2030-03-02", "09:00", "10:00"),
+    ],
+    "2030-01-01"
+  );
+
+  assert.equal(
+    summariseBestTimes("Planning", best),
+    [
+      "Best times for Planning",
+      "- Friday, March 1, 2030, 9:00 AM - 10:00 AM",
+      "  2 of 3 can make it: Ann, Bob",
+      "  Missing: Cat",
+    ].join("\n")
+  );
 });

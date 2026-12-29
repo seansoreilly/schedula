@@ -1,10 +1,11 @@
 import { useMemo } from "react";
-import { CalendarPlus, Download, Star } from "lucide-react";
+import { CalendarPlus, Copy, Download, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Availability } from "@/integrations/api/types";
 import { formatDateLabel, formatTimeLabel, todayDateInputValue } from "@/lib/availability";
-import { describeTurnout, findBestTimes } from "@/lib/best-times";
+import { useToast } from "@/hooks/use-toast";
+import { describeTurnout, findBestTimes, summariseBestTimes } from "@/lib/best-times";
 import { downloadIcs, googleCalendarUrl } from "@/lib/calendar-export";
 import type { CalendarSlot } from "@/lib/calendar-export";
 
@@ -25,6 +26,23 @@ const BestTimes = ({ meetingId, meetingTitle, availability }: BestTimesProps) =>
   const today = todayDateInputValue();
   const bestTimes = useMemo(() => findBestTimes(availability, today), [availability, today]);
   const shown = bestTimes.slice(0, SHOWN_LIMIT);
+  const { toast } = useToast();
+
+  const handleCopySummary = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(summariseBestTimes(meetingTitle, shown));
+      toast({
+        title: "Summary copied",
+        description: "Paste it into an email or chat.",
+      });
+    } catch {
+      toast({
+        title: "Copy Failed",
+        description: "Your browser blocked the clipboard. Select the times and copy them by hand.",
+        variant: "destructive",
+      });
+    }
+  };
 
   if (shown.length === 0) {
     return null;
@@ -93,6 +111,10 @@ const BestTimes = ({ meetingId, meetingTitle, availability }: BestTimesProps) =>
             Showing the earliest {shown.length} of {bestTimes.length} equally good times.
           </p>
         )}
+        <Button variant="outline" className="min-h-11" onClick={handleCopySummary}>
+          <Copy aria-hidden="true" />
+          Copy summary
+        </Button>
       </CardContent>
     </Card>
   );

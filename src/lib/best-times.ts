@@ -1,5 +1,5 @@
 import type { Availability } from "@/integrations/api/types";
-import { findCommonAvailabilitySlots } from "@/lib/availability";
+import { findCommonAvailabilitySlots, formatDateLabel, formatTimeLabel } from "@/lib/availability";
 import type { CommonAvailabilitySlot } from "@/lib/availability";
 
 export interface BestTime extends CommonAvailabilitySlot {
@@ -28,4 +28,15 @@ export function describeTurnout(slot: BestTime): string {
   return slot.missing.length === 0
     ? `Everyone can make it (${attending} of ${total})`
     : `${attending} of ${total} can make it`;
+}
+
+/** Plain text for pasting into an email or chat. */
+export function summariseBestTimes(title: string, bestTimes: BestTime[]): string {
+  const lines = bestTimes.map((slot) => {
+    const when = `${formatDateLabel(slot.date)}, ${formatTimeLabel(slot.startTime)} - ${formatTimeLabel(slot.endTime)}`;
+    const missing = slot.missing.length > 0 ? `\n  Missing: ${slot.missing.join(", ")}` : "";
+    return `- ${when}\n  ${describeTurnout(slot)}: ${slot.participants.join(", ")}${missing}`;
+  });
+
+  return [`Best times for ${title}`, ...lines].join("\n");
 }
