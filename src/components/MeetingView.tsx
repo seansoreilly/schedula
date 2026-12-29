@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMeetingPage } from "@/hooks/use-meeting-page";
 import AddAvailability from "./AddAvailability";
 import AvailabilityDisplay from "./AvailabilityDisplay";
+import BestTimes from "./BestTimes";
 import ShareMeeting from "./ShareMeeting";
 import {
   Calendar,
@@ -265,6 +266,8 @@ const MeetingView = () => {
         meetingId={meeting.id}
         onSubmit={addAvailability}
       />
+
+      <BestTimes availability={availability} />
 
       {/* Display Availability */}
       <AvailabilityDisplay availability={availability} />
