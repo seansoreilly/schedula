@@ -91,8 +91,8 @@ const CreateMeeting = () => {
               </h1>
 
               <p className="text-xl text-slate-600 leading-relaxed">
-                Eliminate scheduling conflicts and reduce coordination time by
-                70% with our intelligent meeting orchestration platform.
+                Share one link, let everyone add when they're free, and see the
+                times that suit the most people.
               </p>
             </div>
 
@@ -133,26 +133,6 @@ const CreateMeeting = () => {
                 <span className="text-slate-700 font-medium">
                   Cross-Platform Access
                 </span>
-              </div>
-            </div>
-
-            {/* Statistics */}
-            <div className="bg-slate-50 rounded-xl p-6 border border-slate-200">
-              <div className="grid grid-cols-3 gap-6 text-center">
-                <div>
-                  <div className="text-2xl font-bold text-slate-900">70%</div>
-                  <div className="text-sm text-slate-600">Time Saved</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-bold text-slate-900">25%</div>
-                  <div className="text-sm text-slate-600">
-                    Better Attendance
-                  </div>
-                </div>
-                <div>
-                  <div className="text-2xl font-bold text-slate-900">99.9%</div>
-                  <div className="text-sm text-slate-600">Uptime</div>
-                </div>
               </div>
             </div>
           </div>

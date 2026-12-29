@@ -163,12 +163,12 @@ const MeetingView = () => {
           {/* Background Pattern */}
           <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
 
-          <div className="relative flex items-center gap-6">
+          <div className="relative flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
             <div className="bg-white/20 p-4 rounded-xl backdrop-blur-sm">
               <Calendar className="h-10 w-10 text-white" />
             </div>
 
-            <div className="flex-1">
+            <div className="w-full min-w-0 flex-1">
               {isEditingTitle ? (
                 <div className="flex items-center gap-3">
                   <Input
@@ -206,7 +206,7 @@ const MeetingView = () => {
               ) : (
                 <div className="group">
                   <div className="flex items-center gap-3">
-                    <h1 className="text-3xl lg:text-4xl font-bold">
+                    <h1 className="min-w-0 text-2xl font-bold [overflow-wrap:anywhere] sm:text-3xl lg:text-4xl">
                       {meeting.title}
                     </h1>
                     {canEdit && (
@@ -230,7 +230,7 @@ const MeetingView = () => {
                     </p>
                   )}
 
-                  <div className="flex items-center gap-6 mt-4 text-white/90">
+                  <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-white/90 [&_svg]:shrink-0">
                     <div className="flex items-center gap-2">
                       <Building2 className="h-4 w-4" />
                       <span className="font-medium">
