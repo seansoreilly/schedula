@@ -14,6 +14,7 @@ import {
   durationMinutes,
   getAvailabilityDefaults,
   todayDateInputValue,
+  TIME_ZONE_NOTE,
 } from "@/lib/availability";
 import { describeDraftFailure, describeSubmitError } from "@/lib/form-feedback";
 import { Plus, User, Calendar, Clock } from "lucide-react";
@@ -154,6 +155,7 @@ const AddAvailability = ({ meetingId, onSubmit }: AddAvailabilityProps) => {
               </Label>
               <select
                 id="startTime"
+                aria-describedby="timeZoneNote"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -177,6 +179,7 @@ const AddAvailability = ({ meetingId, onSubmit }: AddAvailabilityProps) => {
               </Label>
               <select
                 id="endTime"
+                aria-describedby="timeZoneNote"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -190,6 +193,10 @@ const AddAvailability = ({ meetingId, onSubmit }: AddAvailabilityProps) => {
               </select>
             </div>
           </div>
+
+          <p id="timeZoneNote" className="text-sm text-slate-600">
+            {TIME_ZONE_NOTE}
+          </p>
 
           <Button
             type="submit"

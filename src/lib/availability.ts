@@ -23,6 +23,9 @@ export interface AvailabilityDay {
   entries: Availability[];
 }
 
+export const TIME_ZONE_NOTE =
+  "Times are shown as entered, with no time zone. If anyone is elsewhere, agree on one time zone first.";
+
 const SLOT_MINUTES = 30;
 const SLOTS_PER_DAY = (24 * 60) / SLOT_MINUTES;
 const END_OF_DAY_MINUTES = parseTimeOfDay(END_OF_DAY) ?? 0;

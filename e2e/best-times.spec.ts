@@ -72,4 +72,11 @@ test.describe('Best times', () => {
       /Best times for Best Times Meeting\n- Friday, March 1, 2030, 10:00 AM - 11:00 AM/
     );
   });
+
+  test('says times carry no time zone where they are entered and shown', async ({ page }) => {
+    await createMeetingWithOverlap(page);
+
+    await expect(page.getByText('Times are shown as entered, with no time zone.')).toHaveCount(2);
+    await expect(page.getByLabel('Start Time')).toHaveAccessibleDescription(/no time zone/);
+  });
 });

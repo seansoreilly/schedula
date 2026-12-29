@@ -73,6 +73,8 @@ test("summarises best times as plain text", () => {
       "- Friday, March 1, 2030, 9:00 AM - 10:00 AM",
       "  2 of 3 can make it: Ann, Bob",
       "  Missing: Cat",
+      "",
+      "Times are shown as entered, with no time zone. If anyone is elsewhere, agree on one time zone first.",
     ].join("\n")
   );
 });

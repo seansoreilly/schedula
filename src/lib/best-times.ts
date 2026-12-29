@@ -1,5 +1,10 @@
 import type { Availability } from "@/integrations/api/types";
-import { findCommonAvailabilitySlots, formatDateLabel, formatTimeLabel } from "@/lib/availability";
+import {
+  findCommonAvailabilitySlots,
+  formatDateLabel,
+  formatTimeLabel,
+  TIME_ZONE_NOTE,
+} from "@/lib/availability";
 import type { CommonAvailabilitySlot } from "@/lib/availability";
 
 export interface BestTime extends CommonAvailabilitySlot {
@@ -38,5 +43,5 @@ export function summariseBestTimes(title: string, bestTimes: BestTime[]): string
     return `- ${when}\n  ${describeTurnout(slot)}: ${slot.participants.join(", ")}${missing}`;
   });
 
-  return [`Best times for ${title}`, ...lines].join("\n");
+  return [`Best times for ${title}`, ...lines, "", TIME_ZONE_NOTE].join("\n");
 }
