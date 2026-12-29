@@ -9,6 +9,7 @@ import { parseMeetingDraft } from "@/integrations/api/types";
 import { useToast } from "@/hooks/use-toast";
 import { classifyError, track } from "@/lib/analytics";
 import { describeDraftFailure, describeSubmitError } from "@/lib/form-feedback";
+import RememberedMeetings from "./RememberedMeetings";
 import {
   Calendar,
   Clock,
@@ -69,6 +70,7 @@ const CreateMeeting = () => {
 
   return (
     <div className="max-w-6xl mx-auto">
+      <RememberedMeetings />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Left Column - Hero Content */}
         <div className="space-y-8">

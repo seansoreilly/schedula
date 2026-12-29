@@ -145,7 +145,7 @@ Designed for organizations seeking professional scheduling capabilities without 
 ### Customization Options
 
 - **Branding**: Custom color schemes and logos
-- **Time Zone Support**: Automatic time zone detection and conversion
+- **Time Zones**: Not converted. Times are shown as entered, so agree on one time zone first
 - **Language Localization**: Multi-language support for global teams
 
 ## Future Roadmap

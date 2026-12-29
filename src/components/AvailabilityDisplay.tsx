@@ -9,6 +9,7 @@ import {
   formatDateLabel,
   formatTimeLabel,
   groupAvailabilityByDate,
+  TIME_ZONE_NOTE,
 } from "@/lib/availability";
 
 interface AvailabilityDisplayProps {
@@ -94,6 +95,7 @@ const AvailabilityDisplay = ({ availability }: AvailabilityDisplayProps) => {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-6">
+        <p className="mb-4 text-sm text-slate-600">{TIME_ZONE_NOTE}</p>
         <div className="space-y-6">
           {days.map(({ date, entries }) => (
             <div
