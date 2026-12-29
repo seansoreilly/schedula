@@ -120,12 +120,10 @@ Designed for organizations seeking professional scheduling capabilities without 
 
 ## Business Benefits
 
-### Quantifiable Improvements
+### What It Helps With
 
-- **Time Savings**: Reduce scheduling coordination time by 70%
-- **Increased Attendance**: Visual availability improves meeting participation by 25%
-- **Reduced Conflicts**: Eliminate double-booking and scheduling errors
-- **Improved Productivity**: Less time spent on logistics, more time on work
+- **Less Back-and-Forth**: One link collects everyone's availability
+- **Fewer Conflicts**: Shows which times suit the most people and who would miss out
 
 ### Operational Advantages
 
