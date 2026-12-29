@@ -267,7 +267,11 @@ const MeetingView = () => {
         onSubmit={addAvailability}
       />
 
-      <BestTimes availability={availability} />
+      <BestTimes
+        meetingId={meeting.id}
+        meetingTitle={meeting.title}
+        availability={availability}
+      />
 
       {/* Display Availability */}
       <AvailabilityDisplay availability={availability} />
